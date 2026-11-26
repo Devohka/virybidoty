@@ -2,7 +2,7 @@
   "name": "virybidoty",
   "version": "0.1.0",
   "private": true,
-  "homepage": "https://Devohka.github.io/virybidoty",
+  "homepage": "https://devohka.github.io/virybidoty/",
   "dependencies": {
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.9.1",
