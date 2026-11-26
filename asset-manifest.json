@@ -1,0 +1,13 @@
+{
+  "files": {
+    "main.css": "/virybidoty/static/css/main.bc0d5de0.css",
+    "main.js": "/virybidoty/static/js/main.46c639cc.js",
+    "index.html": "/virybidoty/index.html",
+    "main.bc0d5de0.css.map": "/virybidoty/static/css/main.bc0d5de0.css.map",
+    "main.46c639cc.js.map": "/virybidoty/static/js/main.46c639cc.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.bc0d5de0.css",
+    "static/js/main.46c639cc.js"
+  ]
+}
