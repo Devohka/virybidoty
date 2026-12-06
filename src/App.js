@@ -1,14 +1,20 @@
 import "./App.css";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 export function useProgramToggle(
-  url = "https://api.npoint.io/d16edd21dcbfaaf02168",
+  url = "https://api.npoint.io/d16edd21dcbfaaf02168"
 ) {
   const [data, setData] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  // 1. Отримання початкових даних із сервера
+  // Зберігаємо актуальний data у ref для безпечного читання в setInterval
+  const dataRef = useRef(data);
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
+
+  // 1. Початкове отримання даних
   useEffect(() => {
     fetch(url)
       .then((res) => res.json())
@@ -16,11 +22,49 @@ export function useProgramToggle(
       .catch((err) => console.error("Помилка завантаження:", err));
   }, [url]);
 
-  // 2. Функція зміни та відправки даних назад на сервер
-  const toggleProgram = async () => {
-    // if (!data) return;
+  // 2. Кожні 5 секунд скидаємо `useVirus` в `false` та відправляємо на сервер
+  useEffect(() => {
+    const intervalId = setInterval(async () => {
+      const currentData = dataRef.current;
+      if (!currentData?.viewProgram) return;
 
-    // Створюємо новий об'єкт із протилежним значенням useProgram
+      // Створюємо оновлений об'єкт, де useVirus завжди false
+      const updatedData = {
+        ...currentData,
+        viewProgram: {
+          ...currentData.viewProgram,
+          useVirus: false,
+        },
+      };
+
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(updatedData),
+        });
+
+        if (!response.ok) {
+          throw new Error("Не вдалося оновити useVirus");
+        }
+
+        // Оновлюємо React-стан, щоб у клієнта useVirus став false
+        setData(updatedData);
+        console.log("useVirus успішно скинуто в false");
+      } catch (err) {
+        console.error("Помилка фонового скидання useVirus:", err);
+      }
+    }, 10 * 1000);
+
+    return () => clearInterval(intervalId);
+  }, [url]);
+
+  // 3. Ручне перемикання першого ключа (useProgram)
+  const toggleProgram = async () => {
+    if (!data) return;
+
     const updatedData = {
       ...data,
       viewProgram: {
@@ -29,14 +73,12 @@ export function useProgramToggle(
       },
     };
 
-    // Оновлюємо стан у React (щоб інтерфейс змінився миттєво)
     setData(updatedData);
 
-    // Відправляємо оновлений JSON назад на npoint.io
     try {
       setIsSaving(true);
       const response = await fetch(url, {
-        method: "POST", // npoint.io приймає POST або PUT для перезапису даних
+        method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
@@ -48,7 +90,6 @@ export function useProgramToggle(
       }
     } catch (err) {
       console.error("Помилка збереження:", err);
-      // За потреби можна відкотити стан назад при помилці
     } finally {
       setIsSaving(false);
     }
@@ -57,21 +98,26 @@ export function useProgramToggle(
   return { data, toggleProgram, isSaving };
 }
 
+
 function App() {
   const { data, toggleProgram, isSaving } = useProgramToggle();
 
+  console.log(data?.viewProgram);
   const isProgramActive = data?.viewProgram?.useProgram;
-
+  const isVirusActive = data?.viewProgram?.useVirus;
   // Визначаємо колір фону залежно від стану
   const buttonStyle = {
     backgroundColor: isProgramActive ? "green" : "red",
-
   };
 
   return (
     <div className="bagrond">
       <div className="box">
         <h1 className="title">ВИРУБИ НАХУЙ ДОТУ ОЛЕГУ</h1>
+        <p className="text">
+          Програма: {isVirusActive ? "Активна" : "Неактивна"}
+        </p>
+
         <button
           className="button"
           onClick={toggleProgram}
