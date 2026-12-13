@@ -3,7 +3,7 @@ import "./App.css";
 import { useState, useEffect, useRef } from "react";
 
 export function useProgramToggle(
-  url = "https://api.npoint.io/d16edd21dcbfaaf02168"
+  url = "https://api.npoint.io/d16edd21dcbfaaf02168",
 ) {
   const [data, setData] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -62,7 +62,8 @@ export function useProgramToggle(
   }, [url]);
 
   // 3. Ручне перемикання першого ключа (useProgram)
-  const toggleProgram = async () => {
+  const toggleProgram = async (e) => {
+    e.preventDefault();
     if (!data) return;
 
     const updatedData = {
@@ -98,7 +99,6 @@ export function useProgramToggle(
   return { data, toggleProgram, isSaving };
 }
 
-
 function App() {
   const { data, toggleProgram, isSaving } = useProgramToggle();
 
@@ -107,23 +107,40 @@ function App() {
   const isVirusActive = data?.viewProgram?.useVirus;
   // Визначаємо колір фону залежно від стану
   const buttonStyle = {
-    backgroundColor: isProgramActive ? "green" : "red",
+    backgroundColor: isProgramActive ? "green" : "Red",
   };
 
-  return (
-    <div className="bagrond">
-      <div className="box">
-        <h1 className="title">ВИРУБИ НАХУЙ ДОТУ ОЛЕГУ</h1>
-        <p className="text">
-          Програма: {isVirusActive ? "Активна" : "Неактивна"}
-        </p>
+  // const bodyStyle = {
+  //   backgroundColor: isProgramActive ? "darkgreen" : "darkred",
+  // };
 
-        <button
-          className="button"
-          onClick={toggleProgram}
-          disabled={isSaving || !data}
-          style={buttonStyle}
-        />
+console.log(isSaving);
+  return (
+    <div
+    //  className="bagrond"
+      className={isProgramActive ? "bagrondCan" : "bagrondNotCan" }
+    >
+      <div className="box">
+
+
+
+        <h1 className="title">ВИРУБИ ДОТУ НАХУЙ</h1>
+
+        <form className="form" onSubmit={toggleProgram}>
+          <p className="text">
+            Програма: {isVirusActive ? "Активна" : "Неактивна"}
+          </p>
+          <p className="text"> 
+            Програма: {isProgramActive ? "не закриває" : "закриває!"}
+          </p>
+
+          <button
+            className="button"
+            // onClick={toggleProgram}
+            disabled={isSaving || !data}
+            style={buttonStyle}
+          />
+        </form>
       </div>
     </div>
   );
